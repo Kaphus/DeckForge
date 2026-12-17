@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LAN5sW1K2uchVeHZUqZ2LrNoqcLcqVNY5VoFI3gkbiw='; style-src 'sha256-tJHFLOvj07xeArPhm6v7tAyCMfocvocpGn/MNb6JyCM='; img-src data:; connect-src https://api.scryfall.com https://backend.commanderspellbook.com; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Deck Forge</title>
+<style>
+:root{--bg:#0b0c10;--panel:#13151b;--panel2:#1a1d25;--line:#2a2d38;--fg:#ebe7dd;--mut:#928e82;--gold:#d2ab62;--gold2:#6f5a31;--goldfg:#17130a;--hi:rgba(210,171,98,.10);--bad:#ff7b72;--ok:#7bd88f}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);background:radial-gradient(900px 420px at 50% -10%,#2a2112 0%,transparent 65%),var(--bg);min-height:100vh}
+.top{padding:14px 22px;border-bottom:1px solid var(--line);background:rgba(11,12,16,.88)}
+.brand{font-weight:800;letter-spacing:.22em;font-size:13px;color:var(--gold)}
+main{max-width:1040px;margin:0 auto;padding:22px 20px 60px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:.04em}
+h2{font-size:12px;margin:0 0 10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.sub{color:var(--mut);margin:0 0 18px}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.warn{color:var(--bad)}.good{color:var(--ok)}
+.fr{background:var(--gold2);padding:1px;clip-path:polygon(0 12px,12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+.fr>.in{background:var(--panel);clip-path:polygon(0 11px,11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%);height:100%}
+.pad{padding:16px}
+.panel{margin-bottom:16px}
+input[type=text],input[type=number],textarea{width:100%;padding:10px 12px;border:1px solid var(--line);background:#0e1015;color:var(--fg);font:inherit}
+input:focus,textarea:focus{outline:1px solid var(--gold)}
+textarea{min-height:140px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.btn{background:var(--gold);color:var(--goldfg);border:0;padding:9px 18px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;clip-path:polygon(0 8px,8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
+.btn.sec{background:transparent;color:var(--fg);border:1px solid var(--gold2);clip-path:none}
+.btn.sec:hover{border-color:var(--gold);background:var(--hi)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.lbl{display:block;margin:14px 0 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.tg{background:transparent;border:1px solid var(--line);color:var(--mut);padding:6px 12px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.tg.on{border-color:var(--gold);color:var(--fg);background:var(--hi)}
+.tg:disabled{opacity:.35;cursor:default}
+.tg.cW.on{border-color:#f3eac0}.tg.cU.on{border-color:#5aa7ee}.tg.cB.on{border-color:#a58cc0}.tg.cR.on{border-color:#ee6a5a}.tg.cG.on{border-color:#59b36b}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 18px}
+.card{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}
+.card small{color:var(--mut);text-align:right}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.stat{border:1px solid var(--line);padding:8px 14px;min-width:100px;color:var(--mut);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.stat b{display:block;font-size:22px;color:var(--fg);letter-spacing:0}
+.bar{height:6px;background:var(--line);margin:8px 0}
+.bar>i{display:block;height:100%;background:var(--gold);width:0}
+.w10{width:10%}.w20{width:20%}.w30{width:30%}.w40{width:40%}.w50{width:50%}.w60{width:60%}.w70{width:70%}.w80{width:80%}.w90{width:90%}.w100{width:100%}
+.nf{max-height:90px;overflow:auto;font-size:12px;color:var(--mut)}
+.out{min-height:200px}
+textarea.small{min-height:70px}
+table.t{width:100%;border-collapse:collapse;margin:6px 0}
+table.t th,table.t td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+table.t th{color:var(--mut);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.ok{color:var(--ok)}.lo{color:#e8b84a}
+a{color:var(--gold)}
+.cvr{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut)}.cvr span{width:70px}.cvr .bar{flex:1;margin:3px 0}
+</style>
+</head>
+<body>
+<div class="top"><span class="brand">&#9670; DECK FORGE</span></div>
+<main>
+  <h1>Deck Forge</h1>
+  <p class="sub">Build a Commander deck from the cards you own. Free, no account, data stays in this browser.</p>
+
+  <section class="panel fr"><div class="in pad">
+    <h2>1. Your collection</h2>
+    <textarea id="coll" placeholder="1 Sol Ring&#10;1 Arcane Signet&#10;Command Tower"></textarea>
+    <div class="row">
+      <input type="file" id="file" accept=".csv,.txt,text/csv,text/plain">
+      <button class="btn" id="check">Check cards</button>
+      <button class="btn sec" id="clearall">Clear saved data</button>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+    <p class="mut sm" id="cmsg">Paste one card per line (1 Name) or import a CSV from Moxfield, Archidekt or ManaBox. Basic lands are free in the build.</p>
+    <div class="nf" id="nf"></div>
+  </div></section>
+
+  <section class="panel fr"><div class="in pad">
+    <h2>2. Commander and goals</h2>
+    <div class="row"><input type="text" id="cmd" placeholder="Commander name, e.g. Atraxa, Praetors' Voice"><button class="btn" id="cmdgo">Find</button></div>
+    <p class="mut sm" id="cmdmsg"></p>
+    <span class="lbl">Colours allowed (cannot exceed the commander)</span>
+    <div class="row" id="cols"></div>
+    <span class="lbl">Power level (bracket)</span>
+    <div class="row" id="brk"></div>
+    <p class="mut sm" id="brkdesc"></p>
+    <span class="lbl">Deck plan (enforced)</span>
+    <div class="row" id="plans"></div>
+    <p class="mut sm" id="plandesc"></p>
+    <span class="lbl">Synergy themes (extra support)</span>
+    <div class="row" id="themes"></div>
+    <input type="text" id="kw" placeholder="Extra keywords, separated by commas (e.g. dragon, treasure, proliferate)">
+    <span class="lbl">Options</span>
+    <div class="row">
+      <button class="tg on" id="combos">Include combos: yes</button>
+      <label class="mut sm">Lands <input type="number" id="lands" min="26" max="40" value="36"></label>
+    </div>
+    <span class="lbl">Your own combos (optional, one per line)</span>
+    <textarea id="mycombos" class="small" placeholder="Thassa's Oracle + Demonic Consultation&#10;Basalt Monolith + Rings of Brighthearth = infinite mana"></textarea>
+    <p class="mut sm">Used for brackets 3 and up, only when you own every card. Popular combos from Commander Spellbook (top 500 in your colours) and a small built-in list are added automatically.</p>
+    <div class="row"><button class="btn" id="build" disabled>Build deck</button><span class="mut sm" id="bmsg"></span></div>
+  </div></section>
+
+  <section class="panel fr" id="res" hidden><div class="in pad out">
+    <h2>3. Your deck</h2>
+    <div id="sum"></div>
+    <div id="deck"></div>
+    <div class="row"><button class="btn" id="copy">Copy deck list</button><button class="btn sec" id="dl">Download .txt</button><button class="btn sec" id="cp2">Copy shortlist for Claude</button></div>
+    <textarea id="outtxt" readonly></textarea>
+  </div></section>
+  <section class="panel fr"><div class="in pad">
+    <h2>Rules this app uses</h2>
+    <div id="rules"></div>
+    <span class="lbl">Deck plans</span>
+    <div id="planrules"></div>
+    <p class="mut sm">Bracket limits follow the Wizards of the Coast update of December 14, 2026 (beta). Typical numbers are medians from owner-labelled Archidekt decks measured under the OLD bracket names, so they are approximate for the renamed brackets (via ScrollVault, Dec 2026). The fast mana list is my approximation, so check it against the official list. Game changer flags come from Scryfall, so list changes are picked up automatically once Scryfall updates (cached cards in your browser refresh when you press Check cards after Clear saved data). Mana source targets are a rule of thumb based on Frank Karsten's Commander maths (19 sources for a single-pip turn-1 spell). These are guidelines, not proof of a good deck.</p>
+    <p class="sm"><a href="https://scrollvault.net/guides/commander-deck-ratios.html" rel="noopener noreferrer">Deck ratios by bracket</a> &middot; <a href="https://scrollvault.net/guides/mana-bases.html" rel="noopener noreferrer">Mana base guide</a> &middot; <a href="https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026" rel="noopener noreferrer">Official bracket update (Dec 14, 2026)</a></p>
+  </div></section>
+  <p class="mut sm">Card data: Scryfall. Combos: Commander Spellbook. Not affiliated with Wizards of the Coast. Bracket rules here are simplified: talk to your table before playing (Rule 0).</p>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nk = s => String(s).toLowerCase().replace(/\s+/g, " ").trim();
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const SC = "https://api.scryfall.com", CSB = "https://backend.commanderspellbook.com";
+const COLS = ["W", "U", "B", "R", "G"], CNAME = { W: "White", U: "Blue", B: "Black", R: "Red", G: "Green" };
+const BASIC = { W: "Plains", U: "Island", B: "Swamp", R: "Mountain", G: "Forest" };
+const BR = [
+  ["1 Exhibition", "Theme first. No game changers, no two-card combos, no mass land denial, no multiple extra turns."],
+  ["2 Battlecruiser", "Slow, big plays. No game changers, no two-card combos, no mass land denial, no multiple extra turns."],
+  ["3 Clash", "Up to 3 game changers, none of them permanent fast mana. No two-card combos at any point, no mass land denial, no multiple extra turns."],
+  ["4 High-Power", "Up to 6 game changers, at most 3 permanent fast mana. Two-card combos and extra turns allowed. No mass land denial."],
+  ["5 Unlimited", "No restrictions at all. Includes cEDH."]
+];
+/* Typical numbers per bracket (medians). Edit here to update the rules. */
+const RULES = {
+  1: { lands: 37, ramp: 10, draw: 8, removal: 5, wipe: 2, mv: 3.17, tut: 3, tutMax: 1, gc: 0, fm: 0, cheap: .30 },
+  2: { lands: 36, ramp: 13, draw: 10, removal: 5, wipe: 2, mv: 3.16, tut: 3, tutMax: 3, gc: 0, fm: 0, cheap: .30 },
+  3: { lands: 36, ramp: 13, draw: 10, removal: 6, wipe: 2, mv: 3.11, tut: 4, tutMax: 4, gc: 3, fm: 0, cheap: .32 },
+  4: { lands: 35, ramp: 14, draw: 9, removal: 7, wipe: 2, mv: 3.04, tut: 5, tutMax: 99, gc: 6, fm: 3, cheap: .38 },
+  5: { lands: 28, ramp: 21, draw: 9, removal: 5, wipe: 1, mv: 2.2, tut: 9, tutMax: 99, gc: 99, fm: 99, cheap: .5 }
+};
+/* Game changers that count as "permanent fast mana" (Wizards category). Check against the official list when it changes. */
+const FAST = new Set(["ancient tomb", "chrome mox", "grim monolith", "jeweled lotus", "lion's eye diamond", "mana crypt", "mana vault", "mox diamond", "mox opal", "mox amber", "gemstone caverns", "mishra's workshop"]);
+const isFast = c => c.gc && FAST.has(c.k);
+let landsDirty = false, planKey = "";
+const tribeWords = () => cmd ? (cmd.t.split("\u2014")[1] || "").toLowerCase().split(" ").filter(w => w.length > 2) : [];
+const FIN = /you win the game|each opponent loses|deals \d+ damage to each opponent|damage to each opponent|extra combat|creatures you control get \+|double the number of|can't block/;
+const PROT = /hexproof|indestructible|protection from|counter target|phase out|can't be countered|shroud|regenerate/;
+/* Deck plans. min = how many cards in the 99 should fit the plan. src says where the number comes from. */
+const PLANS = {
+  spells: { n: "Storm / Spellslinger", min: 28, type: { label: "Instants + sorceries", min: 25, test: c => /instant|sorcery/i.test(c.t) }, fit: c => /instant|sorcery/i.test(c.t) || /instant or sorcery|magecraft|\bstorm\b|copy target (instant|sorcery)|whenever you cast an? (instant|sorcery|noncreature)|spells? you cast cost/.test(c.o), fin: /\bstorm\b|extra turn|copy target|each opponent loses|damage to each opponent|you win the game/, desc: "Mostly instants and sorceries, cheap draw, ramp and protection for the engine.", src: "Source: 25-35 instants and sorceries (MTG Master guide), 2-3 win conditions.", tips: ["Avoid too many expensive spells.", "Keep enough card draw so you do not run out of cards.", "Do not play too many payoffs compared with spells.", "Protect the key engine and have a real win condition."] },
+  tokens: { n: "Tokens", min: 28, fit: c => /create (a|an|x|\w+) [^.]*token|populate|whenever [^.]*token|tokens? you control|creatures you control get|each creature you control/.test(c.o), desc: "Token makers plus payoffs that make them bigger or turn them into damage.", src: "My estimate, not from a source.", tips: ["Balance makers and payoffs (anthems, doublers).", "Include a way to protect from board wipes.", "Add a finisher like an overrun effect."] },
+  counters: { n: "+1/+1 Counters", min: 26, fit: c => /\+1\/\+1 counter|proliferate|evolve|modular|adapt|bolster|outlast|support \d/.test(c.o), desc: "Cards that add, move or multiply +1/+1 counters.", src: "My estimate, not from a source.", tips: ["Include doublers like Hardened Scales if you own them.", "Have a few ways to spread counters across creatures."] },
+  aristocrats: { n: "Aristocrats / Sacrifice", min: 26, fit: c => /sacrifice|whenever [^.]*dies|when [^.]*dies|each opponent loses/.test(c.o), desc: "Sacrifice outlets, death triggers and cheap bodies to feed them.", src: "My estimate, not from a source.", tips: ["Need both fodder and outlets.", "Drain effects are the usual finisher."] },
+  graveyard: { n: "Graveyard / Reanimator", min: 18, fit: c => /graveyard|reanimate|\bmill\b|dredge|flashback|escape|unearth|disturb/.test(c.o), desc: "Fill the graveyard and bring back or use what is in it.", src: "Source: 15-20 graveyard-focused cards (Abyss Proxy guide).", tips: ["Have ways to fill the graveyard, and ways to use it.", "Plan for opponents exiling your graveyard."] },
+  artifacts: { n: "Artifacts", min: 28, fit: c => /artifact/i.test(c.t) || /artifact/.test(c.o), desc: "Artifact creatures, equipment and cards that reward casting or controlling artifacts.", src: "My estimate, not from a source.", tips: ["Keep some artifact removal protection in mind.", "Add payoffs that count artifacts."] },
+  enchant: { n: "Enchantments", min: 26, fit: c => /enchantment/i.test(c.t) || /enchantment|constellation|\baura\b/.test(c.o), desc: "Enchantments plus cards that draw or win from casting them.", src: "My estimate, not from a source.", tips: ["Include card draw payoffs, since enchantments alone do little.", "Plan for opponents removing enchantments."] },
+  voltron: { n: "Voltron (equipment / auras)", min: 16, prot: 6, fit: c => /equipment|equip |attach|\baura\b|double strike|trample|hexproof|indestructible/.test(c.o), desc: "Make one creature huge and protect it.", src: "My estimate, not from a source.", tips: ["Commander damage needs protection from removal.", "Include evasion so the commander connects."] },
+  lifegain: { n: "Lifegain", min: 22, fit: c => /gain [^.]*life|lifelink|whenever you gain life/.test(c.o), desc: "Gain life and turn it into value or damage.", src: "My estimate, not from a source.", tips: ["Include payoffs that trigger on lifegain, not only lifegain sources."] },
+  landfall: { n: "Landfall / Lands", min: 14, fit: c => /landfall|land enters|additional land|play an additional|search your library for [^.]*land|put a land|lands? you control/.test(c.o), desc: "Play and fetch lots of lands and cash in on each one.", src: "Source: about 10 landfall enablers (Abyss Proxy guide); 38-40 lands there.", tips: ["Consider 38+ lands.", "Have recursion for lands in the graveyard."] },
+  blink: { n: "Blink / Enter the battlefield", min: 22, fit: c => /enters the battlefield|enters,|blink|flicker|exile [^.]* then return [^.]* to the battlefield|whenever [^.]* enters/.test(c.o), desc: "Creatures with enter triggers plus ways to reuse them.", src: "My estimate, not from a source.", tips: ["Both enter-trigger creatures and blink enablers are needed."] },
+  tribal: { n: "Tribal (commander's creature types)", min: 22, fit: c => { const w = tribeWords(); return w.some(x => c.t.toLowerCase().includes(x) || c.o.includes(x)); }, desc: "Creatures of the commander's type plus lords and enablers.", src: "Source: 10-15 tribe creatures and about 10 lords or enablers (Abyss Proxy guide).", tips: ["Count lords and cost reducers, not just tribe members."] },
+  stompy: { n: "Stompy (big creatures)", min: 25, fit: c => /creature/i.test(c.t), desc: "Many creatures, strong attacks and a few finishers.", src: "Source: 20+ creatures, 3-5 finishers (Abyss Proxy guide).", tips: ["Need ramp to land big threats early.", "Include haste or trample to finish."] }
+};
+PLANS.spells.reason = c => /instant/i.test(c.t) ? "instant" : /sorcery/i.test(c.t) ? "sorcery" : "payoff";
+Object.keys(PLANS).forEach(k => { if (!PLANS[k].reason) PLANS[k].reason = c => (/create|populate/.test(c.o) ? "makes it" : "plan payoff"); });
+/* Small starter list of well-known combos (cards you own are used, others are skipped). */
+const BUILTIN = [["Thassa's Oracle", "Demonic Consultation"], ["Thassa's Oracle", "Tainted Pact"], ["Isochron Scepter", "Dramatic Reversal"], ["Basalt Monolith", "Rings of Brighthearth"], ["Basalt Monolith", "Power Artifact"], ["Dockside Extortionist", "Temur Sabertooth"], ["Kiki-Jiki, Mirror Breaker", "Zealous Conscripts"], ["Kiki-Jiki, Mirror Breaker", "Pestermite"], ["Kiki-Jiki, Mirror Breaker", "Deceiver Exarch"], ["Splinter Twin", "Pestermite"], ["Splinter Twin", "Deceiver Exarch"], ["Deadeye Navigator", "Peregrine Drake"], ["Deadeye Navigator", "Palinchron"], ["Heliod, Sun-Crowned", "Walking Ballista"], ["Devoted Druid", "Vizier of Remedies"], ["Exquisite Blood", "Sanguine Bond"], ["Niv-Mizzet, Parun", "Curiosity"], ["Worldgorger Dragon", "Animate Dead"], ["Painter's Servant", "Grindstone"], ["Pili-Pala", "Freed from the Real"]];
+function parseMine(text) {
+  return text.split("\n").slice(0, 200).map(l => l.split("=")[0].split("+").map(s => s.replace(/[\u0000-\u001f\u007f<>]/g, "").trim().slice(0, 120)).filter(Boolean)).filter(a => a.length >= 2 && a.length <= 5).map(a => ({ names: a, pop: 1e9, out: "your list" }));
+}
+const THEMES = {
+  tokens: ["Tokens", /create (a|an|x|\w+) [^.]*token|populate|\btokens?\b/],
+  counters: ["+1/+1 counters", /\+1\/\+1 counter|proliferate/],
+  graveyard: ["Graveyard", /graveyard|\bmill\b|reanimate|flashback|dredge|delve/],
+  sacrifice: ["Sacrifice", /sacrifice|whenever [^.]* dies/],
+  spells: ["Spellslinger", /instant or sorcery|magecraft|copy target (instant|sorcery)|whenever you cast an? (instant|sorcery)/],
+  artifacts: ["Artifacts", /artifact/],
+  enchant: ["Enchantments", /enchantment|\baura\b|constellation/],
+  life: ["Lifegain", /gain \d* ?life|lifelink|you gained life/],
+  land: ["Landfall", /landfall|land enters|additional land|play lands/],
+  blink: ["Blink / ETB", /enters the battlefield|enters,|blink|exile [^.]* then return/],
+  voltron: ["Equipment / Auras", /equip|attach|\baura\b/],
+  draw: ["Card draw", /draw (a|two|three|four|x|\d+) cards?|whenever you draw/]
+};
+const ROLES = {
+  ramp: /add (\{[wubrgc]\}|one mana|\w+ mana)|search your library for (a|up to \w+) (basic )?(plains|island|swamp|mountain|forest|land)|put (a|up to \w+) lands? [^.]*onto the battlefield/,
+  draw: /draw (a|two|three|four|x|\d+) cards?|whenever [^.]* draw|look at the top [^.]* put [^.]* into your hand|you may play [^.]* from the top/,
+  removal: /(destroy|exile) target (creature|permanent|artifact|enchantment|nonland|planeswalker)|target creature gets -|deals \d+ damage to (target|any)|return target [^.]* to its owner's hand|counter target/,
+  wipe: /destroy all|exile all|all creatures get -|damage to each creature/
+};
+const TUTOR = /search your library for (a|an) (card|creature|artifact|enchantment|instant|sorcery|planeswalker)/;
+const STOP = new Set(["creature", "creatures", "control", "controls", "target", "battlefield", "whenever", "another", "instead", "player", "players", "opponent", "opponents", "library", "graveyard", "additional", "until", "enters", "their", "exile", "should", "return", "turn", "each", "mana", "cards", "spell", "spells"]);
+
+let owned = Object.create(null);   // key -> qty
+let cards = Object.create(null);   // key -> slim card
+let front = Object.create(null);   // front face key -> key
+let cmd = null, bracket = 3, themeOn = Object.create(null), allowed = new Set(), combosOn = true, lastDeck = null, busy = false;
+
+function cleanCard(k, c) {
+  if (!c || typeof c !== "object" || typeof c.n !== "string") return null;
+  const ci = Array.isArray(c.ci) ? c.ci.filter(x => COLS.includes(x)) : [];
+  return { k, n: c.n.slice(0, 150), ci, t: String(c.t || "").slice(0, 120), m: String(c.m || "").slice(0, 60).replace(/[^{}A-Z0-9\/]/g, ""), cmc: Math.min(20, Math.max(0, +c.cmc || 0)), o: String(c.o || "").slice(0, 600), l: c.l ? 1 : 0, r: Math.max(0, Math.floor(+c.r || 0)), gc: c.gc ? 1 : 0, p: String(c.p || "").replace(/[^WUBRGC]/g, "").slice(0, 6) };
+}
+function slim(c) {
+  const faces = Array.isArray(c.card_faces) ? c.card_faces : [];
+  const o = String(c.oracle_text || faces.map(f => f.oracle_text || "").join("\n")).toLowerCase();
+  const lg = c.legalities || {};
+  return cleanCard(nk(c.name), { n: c.name, ci: c.color_identity, t: c.type_line || (faces[0] && faces[0].type_line), m: c.mana_cost || (faces[0] && faces[0].mana_cost), cmc: c.cmc, o, l: lg.commander === "legal", r: c.edhrec_rank, gc: c.game_changer, p: (c.produced_mana || []).join("") });
+}
+function saveAll() {
+  try {
+    localStorage.setItem("forge_coll", $("coll").value.slice(0, 300000));
+    localStorage.setItem("forge_cards", JSON.stringify(Object.values(cards).map(c => [c.n, c.ci.join(""), c.t, c.m, c.cmc, c.o.slice(0, 400), c.l, c.r, c.gc, c.p])));
+  } catch (e) { /* storage full or blocked: app still works */ }
+}
+function loadAll() {
+  try {
+    $("coll").value = (localStorage.getItem("forge_coll") || "").slice(0, 300000);
+    const a = JSON.parse(localStorage.getItem("forge_cards") || "[]");
+    if (Array.isArray(a)) a.slice(0, 8000).forEach(r => {
+      if (!Array.isArray(r)) return;
+      const c = cleanCard(nk(String(r[0])), { n: r[0], ci: String(r[1] || "").split(""), t: r[2], m: r[3], cmc: r[4], o: r[5], l: r[6], r: r[7], gc: r[8], p: r[9] });
+      if (c) { cards[c.k] = c; front[nk(c.n.split(" // ")[0])] = c.k; }
+    });
+  } catch (e) { cards = Object.create(null); }
+}
+
+/* ---------- collection parsing ---------- */
+function csvLine(line, d) {
+  const out = []; let cur = "", q = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (q) { if (ch === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true; else if (ch === d) { out.push(cur); cur = ""; } else cur += ch;
+  }
+  out.push(cur); return out;
+}
+function parseColl(text) {
+  const m = Object.create(null), lines = text.replace(/\r/g, "").split("\n").slice(0, 20000);
+  let ni = -1, qi = -1, d = ",";
+  const first = (lines.find(l => l.trim()) || "");
+  const dd = [",", ";", "\t"].find(x => first.includes(x));
+  if (dd) { const h = csvLine(first, dd).map(x => x.trim().toLowerCase()); const n = h.findIndex(x => x === "name" || x === "card name" || x === "card"); if (n >= 0) { ni = n; d = dd; qi = h.findIndex(x => /^(quantity|count|qty|amount)$/.test(x)); } }
+  let started = false;
+  for (const raw of lines) {
+    const line = raw.trim(); if (!line || line.startsWith("//") || /^(sideboard|maybeboard|commander|deck|about)\b:?$/i.test(line)) continue;
+    let name, qty = 1;
+    if (ni >= 0) {
+      if (!started) { started = true; continue; }
+      const r = csvLine(line, d); name = (r[ni] || "").trim(); qty = qi >= 0 ? parseInt(r[qi], 10) || 1 : 1;
+    } else {
+      const mm = line.match(/^(\d{1,4})\s*x?\s+(.+)$/i); qty = mm ? +mm[1] : 1; name = mm ? mm[2] : line;
+      name = name.replace(/\s+\([A-Za-z0-9]{2,6}\)(\s+\S+)?(\s+\*[A-Za-z]+\*)?\s*$/, "").replace(/\s*\[[^\]]*\]/g, "").trim();
+    }
+    name = name.replace(/[\u0000-\u001f\u007f<>]/g, "").slice(0, 120);
+    if (!name || Object.keys(m).length >= 6000) continue;
+    const k = nk(name); m[k] = { name, qty: Math.min(999, (m[k] ? m[k].qty : 0) + Math.max(1, qty)) };
+  }
+  return m;
+}
+
+/* ---------- network ---------- */
+async function net(url, body, tries) {
+  const opt = { credentials: "omit", referrerPolicy: "no-referrer", headers: { Accept: "application/json;q=0.9,*/*;q=0.8" } };
+  if (body !== undefined) { opt.method = "POST"; opt.body = body.text !== undefined ? body.text : JSON.stringify(body); opt.headers["Content-Type"] = "application/json"; }
+  for (let i = 0; i < (tries || 2); i++) {
+    const r = await fetch(url, opt);
+    if (r.status === 429 && i < 1) { await sleep(1200); continue; }
+    if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
+    return r.json();
+  }
+}
+async function checkCards() {
+  if (busy) return; busy = true; $("check").disabled = true;
+  const coll = parseColl($("coll").value); owned = Object.create(null);
+  const names = Object.keys(coll);
+  const need = names.filter(k => !cards[k] && !front[k]);
+  const nf = []; let done = 0;
+  $("cmsg").textContent = names.length + " unique cards. Looking up " + need.length + " new ones...";
+  try {
+    for (let i = 0; i < need.length; i += 75) {
+      const chunk = need.slice(i, i + 75);
+      const j = await net(SC + "/cards/collection", { identifiers: chunk.map(k => ({ name: coll[k].name })) });
+      (j.data || []).forEach(c => { const s = slim(c); if (s) { cards[s.k] = s; front[nk(s.n.split(" // ")[0])] = s.k; } });
+      (j.not_found || []).forEach(x => x && x.name && nf.push(String(x.name).slice(0, 120)));
+      done += chunk.length; $("prog").className = "w" + Math.max(10, Math.min(100, Math.round(done / need.length * 10) * 10));
+      await sleep(120);
+    }
+    names.forEach(k => { const ck = cards[k] ? k : front[k]; if (ck && cards[ck]) owned[ck] = (owned[ck] || 0) + coll[k].qty; });
+    $("cmsg").innerHTML = "<span class='good'>" + Object.keys(owned).length + " cards recognised</span>" + (nf.length ? ", <span class='warn'>" + nf.length + " not found</span>." : ".");
+    $("nf").textContent = nf.length ? "Not found: " + nf.join("; ") : "";
+    saveAll();
+  } catch (e) {
+    $("cmsg").innerHTML = "<span class='warn'>Could not reach Scryfall (" + esc(e.message || "network") + "). Some networks block it. Try again from another network.</span>";
+  }
+  $("prog").className = ""; busy = false; $("check").disabled = false; updBuild();
+}
+function ownedFromCache() {
+  const coll = parseColl($("coll").value); owned = Object.create(null);
+  Object.keys(coll).forEach(k => { const ck = cards[k] ? k : front[k]; if (ck && cards[ck]) owned[ck] = (owned[ck] || 0) + coll[k].qty; });
+}
+async function findCmd() {
+  const q = $("cmd").value.trim().slice(0, 100); if (!q) return;
+  $("cmdmsg").textContent = "Searching...";
+  try {
+    const j = await net(SC + "/cards/named?fuzzy=" + encodeURIComponent(q));
+    const c = slim(j); if (!c) throw new Error("bad data");
+    const legend = /legendary/i.test(c.t) && /creature/i.test(c.t) || /can be your commander/.test(c.o);
+    cmd = c; allowed = new Set(c.ci);
+    $("cmdmsg").innerHTML = esc(c.n) + " &middot; " + esc(c.t) + " &middot; identity: " + (c.ci.join("") || "colourless") + (c.l ? "" : " <span class='warn'>(not legal in Commander)</span>") + (legend ? "" : " <span class='warn'>(may not be a valid commander)</span>");
+    themeOn = Object.create(null);
+    const txt = c.o + " " + c.t.toLowerCase();
+    Object.keys(THEMES).forEach(k => { if (THEMES[k][1].test(txt)) themeOn[k] = 1; });
+    drawCols(); drawThemes(); updBuild();
+  } catch (e) { cmd = null; $("cmdmsg").innerHTML = "<span class='warn'>Not found or Scryfall unreachable (" + esc(e.message || "error") + ").</span>"; updBuild(); }
+}
+
+/* ---------- UI ---------- */
+function drawCols() {
+  $("cols").innerHTML = COLS.map(c => `<button class="tg c${c} ${allowed.has(c) ? "on" : ""}" data-col="${c}" ${cmd && cmd.ci.includes(c) ? "" : "disabled"}>${CNAME[c]}</button>`).join("");
+}
+function drawBrk() {
+  $("brk").innerHTML = BR.map((b, i) => `<button class="tg ${bracket === i + 1 ? "on" : ""}" data-br="${i + 1}">${esc(b[0])}</button>`).join("");
+  $("brkdesc").textContent = BR[bracket - 1][1];
+}
+function drawThemes() {
+  $("themes").innerHTML = Object.keys(THEMES).map(k => `<button class="tg ${themeOn[k] ? "on" : ""}" data-th="${k}">${esc(THEMES[k][0])}</button>`).join("");
+}
+function updBuild() { $("build").disabled = !(cmd && Object.keys(owned).length > 20); $("bmsg").textContent = cmd ? (Object.keys(owned).length > 20 ? "" : "Check your collection first.") : "Pick a commander first."; }
+
+/* ---------- building ---------- */
+function tag(c) {
+  if (c.x) return c.x;
+  const isLand = /\bland\b/i.test(c.t), o = c.o, x = { land: isLand, roles: [], themes: [], tutor: false, et: false, mld: false };
+  if (!isLand) {
+    ["ramp", "draw", "removal", "wipe"].forEach(r => { if (ROLES[r].test(o)) x.roles.push(r); });
+    if (x.roles.includes("ramp") && c.cmc > 4) x.roles.splice(x.roles.indexOf("ramp"), 1);
+    x.tutor = TUTOR.test(o); x.et = /extra turn/.test(o);
+  }
+  x.mld = /destroy (all|target|each) lands?|(its|their|your) [^.]*lands? (doesn't|don't) untap/.test(o);
+  c.x = x; return x;
+}
+function pips(list) {
+  const n = { W: 0, U: 0, B: 0, R: 0, G: 0 };
+  list.forEach(c => { (c.m.match(/\{[^}]+\}/g) || []).forEach(s => COLS.forEach(k => { if (s.includes(k)) n[k]++; })); });
+  return n;
+}
+function build(csbCombos) {
+  const L = Math.min(40, Math.max(26, parseInt($("lands").value, 10) || 36));
+  const kws = $("kw").value.toLowerCase().split(",").map(s => s.trim()).filter(s => s.length > 1).slice(0, 10);
+  const tribe = (cmd.t.split("—")[1] || "").toLowerCase().split(" ").filter(w => w.length > 2);
+  const cmdWords = new Set((cmd.o.match(/[a-z]{6,}/g) || []).filter(w => !STOP.has(w)));
+  const gcMax = RULES[bracket].gc, tutMax = RULES[bracket].tutMax, etMax = bracket <= 3 ? 1 : 99, fmMax = RULES[bracket].fm;
+  const themeKeys = Object.keys(themeOn);
+  const pool = [], lands = [];
+  Object.keys(owned).forEach(k => {
+    const c = cards[k]; if (!c || !c.l || c.k === cmd.k || /basic land/i.test(c.t)) return;
+    if (!c.ci.every(x => allowed.has(x))) return;
+    const x = tag(c); if (x.mld && bracket < 5) return;
+    if (c.gc && gcMax === 0) return; if (isFast(c) && fmMax === 0) return; if (x.tutor && tutMax === 0) return;
+    const txt = c.o + " " + c.t.toLowerCase(); let s = 0; const why = [];
+    themeKeys.forEach(t => { if (THEMES[t][1].test(txt)) { s += 4; why.push(THEMES[t][0]); } });
+    kws.forEach(w => { if (txt.includes(w)) { s += 4; why.push(w); } });
+    tribe.forEach(w => { if (txt.includes(w)) { s += 3; why.push(w); } });
+    const pl0 = PLANS[planKey]; if (pl0 && pl0.fit(c)) { s += 6; why.push(pl0.n); }
+    let ov = 0; cmdWords.forEach(w => { if (c.o.includes(w)) ov++; }); s += Math.min(3, ov * .5);
+    if (c.r > 0) s += Math.max(0, 4 - Math.log10(c.r)) * (bracket >= 4 ? 1.5 : 1);
+    if (x.tutor && bracket >= 4) s += 2;
+    if (bracket === 5) s -= Math.max(0, c.cmc - 3) * .6;
+    c.s = s; c.why = why;
+    (x.land ? lands : pool).push(c);
+  });
+  const byS = (a, b) => b.s - a.s || a.cmc - b.cmc;
+  pool.sort(byS);
+  const picked = [], used = new Set([cmd.k]); let gc = 0, tut = 0, et = 0, hi = 0, tcombo = 0, fm = 0;
+  const hiMax = bracket <= 3 ? 8 : 10;
+  const can = c => { const x = tag(c); return !used.has(c.k) && !(c.gc && gc >= gcMax) && !(isFast(c) && fm >= fmMax) && !(x.tutor && tut >= tutMax) && !(x.et && et >= etMax) && !(c.cmc >= 6 && hi >= hiMax); };
+  const add = (c, why) => { if (!can(c)) return false; const x = tag(c); used.add(c.k); picked.push({ c, why }); if (c.gc) gc++; if (isFast(c)) fm++; if (x.tutor) tut++; if (x.et) et++; if (c.cmc >= 6) hi++; return true; };
+  const target = 99 - L, combosUsed = [];
+  // combos
+  if (combosOn && bracket >= 3 && Array.isArray(csbCombos)) {
+    const maxCombos = bracket === 3 ? 1 : bracket === 4 ? 2 : 3, minSize = bracket === 3 ? 3 : 2;
+    for (const v of csbCombos) {
+      if (combosUsed.length >= maxCombos) break;
+      const cs = []; let ok = true;
+      for (const nm of v.names) { const k = nk(nm), ck = cards[k] ? k : front[k]; if (ck === cmd.k || k === cmd.k) continue; const c = ck && cards[ck]; if (!c || !pool.includes(c)) { ok = false; break; } cs.push(c); }
+      if (!ok || cs.length < 1 || v.names.length < minSize) continue;
+      if (picked.length + cs.filter(c => !used.has(c.k)).length > target) continue;
+      const snap = { f: fm, g: gc, t: tut, e: et, h: hi, n: picked.length, u: new Set(used) };
+      if (cs.every(c => used.has(c.k) || can(c))) { cs.forEach(c => { if (!used.has(c.k)) add(c, ["combo"]); }); combosUsed.push(v); if (v.names.length === 2) tcombo++; }
+      else { fm = snap.f; gc = snap.g; tut = snap.t; et = snap.e; hi = snap.h; picked.length = snap.n; used.clear(); snap.u.forEach(x => used.add(x)); }
+    }
+  }
+  // roles
+  const quota = RULES[bracket];
+  ["ramp", "draw", "removal", "wipe"].forEach(r => {
+    let have = picked.filter(p => tag(p.c).roles.includes(r)).length;
+    const cand = pool.filter(c => tag(c).roles.includes(r)).sort((a, b) => (b.s + (r === "ramp" ? (4 - b.cmc) * .5 : 0)) - (a.s + (r === "ramp" ? (4 - a.cmc) * .5 : 0)));
+    for (const c of cand) { if (have >= quota[r] || picked.length >= target) break; if (add(c, [r])) have++; }
+  });
+  const pl = PLANS[planKey];
+  if (pl) {
+    if (pl.type) { let th = picked.filter(p => pl.type.test(p.c)).length; for (const c of pool) { if (th >= pl.type.min || picked.length >= target) break; if (pl.type.test(c) && add(c, ["plan", pl.reason(c)])) th++; } }
+    let have = picked.filter(p => pl.fit(p.c)).length; for (const c of pool) { if (have >= pl.min || picked.length >= target) break; if (pl.fit(c) && add(c, ["plan", pl.reason(c)])) have++; }
+  }
+  for (const c of pool) { if (picked.length >= target) break; add(c, c.why.length ? c.why.slice(0, 2) : ["good stuff"]); }
+  // lands
+  const nonbasic = lands.map(c => { let s = c.r > 0 ? Math.max(0, 4 - Math.log10(c.r)) : 0; const prod = c.p.split("").filter(p => allowed.has(p)); s += prod.length * 2; if (/enters (the battlefield )?tapped/.test(c.o) && !/unless|if you control/.test(c.o)) s -= 2; c.s = s; c.ok = prod.length > 0 || /search your library for/.test(c.o) || (c.p.includes("C") && cmd.ci.length <= 1); return c; })
+    .filter(c => c.ok && (!c.gc || gc < gcMax) && !(isFast(c) && fm >= fmMax)).sort((a, b) => b.s - a.s).slice(0, L - Math.ceil(L * .25));
+  nonbasic.forEach(c => { if (c.gc) gc++; if (isFast(c)) fm++; });
+  const spells = picked.map(p => p.c), pp = pips(spells), basics = {}, nb = L - nonbasic.length;
+  const cl = COLS.filter(c => allowed.has(c));
+  if (!cl.length) basics.Wastes = nb;
+  else {
+    const w0 = cl.map(c => Math.max(1, pp[c])), tw = w0.reduce((a, b) => a + b, 0), prod = cl.map(c => nonbasic.filter(l => l.p.includes(c)).length);
+    const w = cl.map((c, i) => Math.max(.5, L * w0[i] / tw - prod[i])), tot = w.reduce((a, b) => a + b, 0); let left = nb;
+    const alloc = cl.map((c, i) => { const v = Math.floor(nb * w[i] / tot); left -= v; return { c, v, f: nb * w[i] / tot - v }; });
+    alloc.sort((a, b) => b.f - a.f).forEach(a => { if (left > 0) { a.v++; left--; } });
+    alloc.forEach(a => { if (a.v > 0) basics[BASIC[a.c]] = a.v; });
+  }
+  const nl = spells.filter(c => !tag(c).land), avg = nl.length ? nl.reduce((a, c) => a + c.cmc, 0) / nl.length : 0;
+  let est = 2; if (gc >= 7 || fm >= 4) est = 5; else if (gc > 3 || fm > 0 || tcombo || et > 1) est = 4; else if (gc > 0 || tut > 2 || combosUsed.length) est = 3;
+  return { plan: PLANS[planKey] || null, picked, nonbasic, basics, L, gc, fm, tut, avg, est, combosUsed, short: target - picked.length, pool, cmd };
+}
+async function getCombos() {
+  const ci = allowed.size ? COLS.filter(c => allowed.has(c)).join("").toLowerCase() : "c", out = [];
+  let op = "<=";
+  for (let off = 0; off < 500; off += 100) {
+    const url = () => CSB + "/variants/?q=" + encodeURIComponent("ci" + op + ci) + "&ordering=-popularity&limit=100&offset=" + off;
+    let j;
+    try { j = await net(url()); } catch (e) { if (off === 0 && e.status === 400 && op === "<=") { op = ":"; j = await net(url()); } else throw e; }
+    const rs = j && Array.isArray(j.results) ? j.results : [];
+    rs.forEach(v => {
+      if (v.status && v.status !== "OK") return;
+      const names = (v.uses || []).map(u => u && u.card && u.card.name).filter(n => typeof n === "string");
+      const f = (v.produces || [])[0];
+      if (names.length >= 2 && names.length <= 5) out.push({ names, pop: +v.popularity || 0, out: f && f.feature ? String(f.feature.name || "").slice(0, 60) : "" });
+    });
+    if (!rs.length || !j.next) break;
+    await sleep(300);
+  }
+  return out.sort((a, b) => b.pop - a.pop);
+}
+async function doBuild() {
+  if (busy) return; busy = true; $("build").disabled = true; ownedFromCache();
+  let cs = null, note = "";
+  try { localStorage.setItem("forge_mycombos", $("mycombos").value.slice(0, 20000)); } catch (e) {}
+  if (combosOn && bracket >= 3) {
+    $("bmsg").textContent = "Looking for combos in your collection...";
+    let online = [], err = "";
+    try { online = await getCombos(); } catch (e) { err = e.message || "error"; }
+    const mine = parseMine($("mycombos").value), base = BUILTIN.map(n => ({ names: n, pop: 1, out: "built-in" })), seen = new Set();
+    cs = mine.concat(online, base).filter(v => { const k = v.names.map(nk).sort().join("|"); if (seen.has(k)) return false; seen.add(k); return true; });
+    note = err ? "Online combo lookup failed (" + err + "). Used your list and the built-in list instead." : online.length + " online combos found, plus your list and the built-in list.";
+  }
+  let d;
+  try { d = build(cs); } catch (e) { $("bmsg").textContent = "Build error: " + e.message; busy = false; $("build").disabled = false; return; }
+  lastDeck = d; showDeck(d, note); $("bmsg").textContent = note; busy = false; $("build").disabled = false;
+}
+function deckText(d) {
+  const L = ["1 " + d.cmd.n]; d.picked.forEach(p => L.push("1 " + p.c.n)); d.nonbasic.forEach(c => L.push("1 " + c.n));
+  Object.keys(d.basics).forEach(b => L.push(d.basics[b] + " " + b)); return L.join("\n");
+}
+function showDeck(d, note) {
+  const groups = { plan: [], combo: [], ramp: [], draw: [], removal: [], wipe: [], syn: [], other: [] };
+  d.picked.forEach(p => { const w = p.why[0]; (groups[w] || (w === "good stuff" ? groups.other : groups.syn)).push(p); });
+  const names = { plan: "Plan cards" + (d.plan ? ": " + d.plan.n : ""), combo: "Combo pieces", ramp: "Ramp", draw: "Card draw", removal: "Removal and interaction", wipe: "Board wipes", syn: "Synergy with your goals", other: "Other strong cards" };
+  const total = 1 + d.picked.length + d.nonbasic.length + Object.values(d.basics).reduce((a, b) => a + b, 0);
+  $("sum").innerHTML = `<div class="stats"><div class="stat"><b>${total}</b>Cards</div><div class="stat"><b>${d.avg.toFixed(2)}</b>Avg mana value</div><div class="stat"><b>${d.gc}</b>Game changers</div><div class="stat"><b>${d.tut}</b>Tutors</div><div class="stat"><b>${d.combosUsed.length}</b>Combos</div><div class="stat"><b>${d.est}</b>Est. bracket</div></div>` +
+    (d.short > 0 ? `<p class="warn">Your collection only had enough on-colour cards for ${99 - d.L - d.short} of ${99 - d.L} spell slots. ${d.short} more cards are needed to finish this deck.</p>` : "") +
+    (d.combosUsed.length ? `<p class="sm">Combos: ${d.combosUsed.map(v => esc(v.names.join(" + ")) + (v.out ? " (" + esc(v.out) + ")" : "")).join("; ")}</p>` : "") +
+    (note ? `<p class="mut sm">${esc(note)}</p>` : "");
+  const row = (c, extra) => `<div class="card"><span>${esc(c.n)}</span><small>${esc(extra)}</small></div>`;
+  let h = `<span class="lbl">Commander</span><div class="grid">${row(d.cmd, d.cmd.m.replace(/[{}]/g, ""))}</div>`;
+  Object.keys(groups).forEach(g => { if (groups[g].length) h += `<span class="lbl">${names[g]} (${groups[g].length})</span><div class="grid">${groups[g].map(p => row(p.c, (p.c.gc ? "GC · " : "") + (g === "plan" ? p.why[1] : g === "syn" ? p.why.join(", ") : g) + " · mv " + p.c.cmc)).join("")}</div>`; });
+  h += `<span class="lbl">Lands (${d.L})</span><div class="grid">${d.nonbasic.map(c => row(c, "")).join("")}${Object.keys(d.basics).map(b => row({ n: d.basics[b] + " " + b }, "basic (free)")).join("")}</div>`;
+  $("deck").innerHTML = h + checkPlan(d) + checkDeck(d); $("outtxt").value = deckText(d); $("res").hidden = false;
+}
+function srcNeed(c, sp, pp) {
+  const cheap = sp.filter(x => x.cmc <= 2 && x.m.includes("{" + c)).length, dbl = sp.filter(x => (x.m.match(new RegExp("\\{" + c + "\\}", "g")) || []).length >= 2).length;
+  if (pp[c] < 5) return 10;
+  return Math.min(19, 14 + (cheap >= 5 ? 3 : 0) + (dbl >= 3 ? 2 : 0));
+}
+function verdict(v, t, tol) { return Math.abs(v - t) <= tol ? ["ok", "OK"] : v < t ? ["lo", "Below typical"] : ["lo", "Above typical"]; }
+function checkDeck(d) {
+  const R = RULES[bracket], sp = d.picked.map(p => p.c), cnt = r => sp.filter(c => tag(c).roles.includes(r)).length;
+  const rows = [["Lands", d.L, R.lands, 2], ["Ramp", cnt("ramp"), R.ramp, 3], ["Card draw", cnt("draw"), R.draw, 3], ["Removal and counters", cnt("removal"), R.removal, 3], ["Board wipes", cnt("wipe"), R.wipe, 1], ["Avg mana value", +d.avg.toFixed(2), R.mv, .4], ["Tutors", d.tut, R.tut, 3]];
+  let h = `<span class="lbl">Deck check (bracket ${bracket})</span><table class="t"><thead><tr><th>Metric</th><th>Yours</th><th>Typical</th><th>Verdict</th></tr></thead><tbody>` +
+    rows.map(r => { const v = verdict(r[1], r[2], r[3]); return `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="${v[0]}">${v[1]}</td></tr>`; }).join("") +
+    `<tr><td>Game changers</td><td>${d.gc}</td><td>${R.gc === 99 ? "no limit" : "max " + R.gc}</td><td class="${d.gc <= R.gc ? "ok" : "lo"}">${d.gc <= R.gc ? "OK" : "Over limit"}</td></tr><tr><td>Fast mana game changers</td><td>${d.fm}</td><td>${R.fm === 99 ? "no limit" : "max " + R.fm}</td><td class="${d.fm <= R.fm ? "ok" : "lo"}">${d.fm <= R.fm ? "OK" : "Over limit"}</td></tr></tbody></table>`;
+  const nl = sp.filter(c => !tag(c).land), b = [0, 0, 0, 0, 0, 0];
+  nl.forEach(c => { b[Math.min(5, Math.max(0, Math.round(c.cmc)) <= 1 ? 0 : Math.round(c.cmc) - 1)]++; });
+  const mx = Math.max(1, ...b), lab = ["0-1", "2", "3", "4", "5", "6+"];
+  h += `<span class="lbl">Mana curve (spells)</span>` + b.map((n, i) => `<div class="cvr"><span>MV ${lab[i]}: ${n}</span><div class="bar"><i class="w${Math.max(10, Math.round(n / mx * 10) * 10)}"></i></div></div>`).join("");
+  const cheap = nl.filter(c => c.cmc <= 2).length / Math.max(1, nl.length), big = nl.filter(c => c.cmc >= 5).length / Math.max(1, nl.length);
+  h += `<p class="sm ${cheap >= R.cheap - .05 ? "ok" : "lo"}">Cheap spells (MV 2 or less): ${Math.round(cheap * 100)}% (aim for about ${Math.round(R.cheap * 100)}%+).</p><p class="sm ${big <= (bracket >= 4 ? .1 : .15) ? "ok" : "lo"}">Expensive spells (MV 5+): ${Math.round(big * 100)}% (aim for ${bracket >= 4 ? "10" : "15"}% or less).</p>`;
+  const pp = pips(sp), cl = COLS.filter(c => allowed.has(c));
+  if (cl.length) {
+    h += `<span class="lbl">Mana sources by colour</span><table class="t"><thead><tr><th>Colour</th><th>Sources</th><th>Aim for</th><th>Verdict</th></tr></thead><tbody>` + cl.map(c => {
+      const s = (d.basics[BASIC[c]] || 0) + d.nonbasic.filter(l => l.p.includes(c)).length + sp.filter(x => !tag(x).land && x.p.includes(c)).length, n = srcNeed(c, sp, pp);
+      return `<tr><td>${CNAME[c]}</td><td>${s}</td><td>${n}+</td><td class="${s >= n - 1 ? "ok" : "lo"}">${s >= n - 1 ? "OK" : "Low"}</td></tr>`;
+    }).join("") + `</tbody></table><p class="mut sm">Counts basics, nonbasic lands and mana rocks that make the colour.</p>`;
+  }
+  return h;
+}
+function checkPlan(d) {
+  const pl = d.plan; if (!pl) return "";
+  const sp = d.picked.map(p => p.c), fit = sp.filter(c => pl.fit(c)), fins = sp.filter(c => (pl.fin || FIN).test(c.o)), prot = sp.filter(c => PROT.test(c.o)).length, pm = pl.prot || 3;
+  const row = (m, v, t, ok) => `<tr><td>${m}</td><td>${v}</td><td>${t}</td><td class="${ok ? "ok" : "lo"}">${ok ? "OK" : "Low"}</td></tr>`;
+  let h = `<span class="lbl">Plan check: ${esc(pl.n)}</span><table class="t"><thead><tr><th>Metric</th><th>Yours</th><th>Aim</th><th>Verdict</th></tr></thead><tbody>` +
+    row("Cards that fit the plan", fit.length, pl.min + "+", fit.length >= pl.min);
+  if (pl.type) { const n = sp.filter(c => pl.type.test(c)).length; h += row(pl.type.label, n, pl.type.min + "+", n >= pl.type.min); }
+  h += row("Protection / counterspell pieces", prot, pm + "+", prot >= pm) + row("Possible finishers", fins.length, "2+", fins.length >= 2) + "</tbody></table>";
+  if (fins.length) h += `<p class="mut sm">Finisher candidates: ${esc(fins.slice(0, 8).map(c => c.n).join(", "))}</p>`;
+  if (fit.length < pl.min) h += `<p class="warn sm">Your collection only had ${fit.length} on-plan cards in these colours (aim for ${pl.min}). Get more on-plan cards or choose a plan that matches your collection.</p>`;
+  h += `<ul class="rd">${pl.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul><p class="mut sm">${esc(pl.src)} Fit is detected from card text, so some cards may be missed.</p>`;
+  return h;
+}
+function drawPlans() {
+  $("plans").innerHTML = `<button class="tg ${planKey ? "" : "on"}" data-plan="">None</button>` + Object.keys(PLANS).map(k => `<button class="tg ${planKey === k ? "on" : ""}" data-plan="${k}">${esc(PLANS[k].n)}</button>`).join("");
+  const pl = PLANS[planKey];
+  $("plandesc").textContent = pl ? pl.desc + " Needs at least " + pl.min + " plan cards" + (pl.type ? " and " + pl.type.min + " " + pl.type.label.toLowerCase() : "") + ". " + pl.src : "No plan: the app builds general good-stuff decks from your themes.";
+}
+function drawPlanRules() {
+  $("planrules").innerHTML = `<table class="t"><thead><tr><th>Plan</th><th>Min cards</th><th>Where the number comes from</th></tr></thead><tbody>` + Object.keys(PLANS).map(k => `<tr><td>${esc(PLANS[k].n)}</td><td>${PLANS[k].min}${PLANS[k].type ? " (" + PLANS[k].type.min + " " + esc(PLANS[k].type.label.toLowerCase()) + ")" : ""}</td><td>${esc(PLANS[k].src)}</td></tr>`).join("") + `</tbody></table>`;
+}
+function drawRules() {
+  $("rules").innerHTML = `<table class="t"><thead><tr><th>Bracket</th><th>Lands</th><th>Ramp</th><th>Draw</th><th>Removal</th><th>Wipes</th><th>Avg MV</th><th>Game changers</th><th>Fast mana</th></tr></thead><tbody>` +
+    [1, 2, 3, 4, 5].map(i => { const r = RULES[i]; return `<tr><td>${esc(BR[i - 1][0])}</td><td>${r.lands}</td><td>${r.ramp}</td><td>${r.draw}</td><td>${r.removal}</td><td>${r.wipe}</td><td>${r.mv}</td><td>${r.gc === 99 ? "no limit" : r.gc}</td><td>${r.fm === 99 ? "no limit" : r.fm}</td></tr>`; }).join("") + `</tbody></table>`;
+}
+function shortlist() {
+  const d = lastDeck; if (!d) return "";
+  const rest = d.pool.filter(c => !d.picked.some(p => p.c === c)).slice(0, 120).map(c => c.n + " (" + tag(c).roles.concat(c.why).slice(0, 3).join("/") + ")");
+  return `Improve this Commander deck. Commander: ${d.cmd.n}. Bracket target: ${bracket}. Deck plan: ${d.plan ? d.plan.n + " (min " + d.plan.min + " plan cards)" : "none"}. Colours: ${[...allowed].join("") || "colourless"}. Themes: ${Object.keys(themeOn).map(k => THEMES[k][0]).join(", ") || "none"}.\nI only own the cards listed. Suggest swaps from my other options, keep 99 cards plus commander.\n\nCURRENT DECK:\n${deckText(d)}\n\nOTHER CARDS I OWN IN COLOUR:\n${rest.join("; ")}`;
+}
+async function copyText(t, btn) {
+  const old = btn.textContent;
+  try { await navigator.clipboard.writeText(t); btn.textContent = "Copied"; } catch (e) { $("outtxt").select(); btn.textContent = "Press Ctrl+C"; }
+  setTimeout(() => { btn.textContent = old; }, 1500);
+}
+
+/* ---------- events ---------- */
+$("check").addEventListener("click", checkCards);
+$("file").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (f.size > 2 * 1024 * 1024) { $("cmsg").textContent = "File too large (max 2 MB)."; return; }
+  const r = new FileReader(); r.onload = () => { const m = parseColl(String(r.result)); $("coll").value = Object.keys(m).map(k => m[k].qty + " " + m[k].name).join("\n"); $("cmsg").textContent = Object.keys(m).length + " cards loaded. Press Check cards."; };
+  r.readAsText(f); e.target.value = "";
+});
+$("clearall").addEventListener("click", () => { if (!confirm("Remove your saved collection from this browser?")) return; try { localStorage.removeItem("forge_coll"); localStorage.removeItem("forge_cards"); } catch (e) {} cards = Object.create(null); front = Object.create(null); owned = Object.create(null); $("coll").value = ""; $("cmsg").textContent = "Cleared."; updBuild(); });
+$("cmdgo").addEventListener("click", findCmd);
+$("cmd").addEventListener("keydown", e => { if (e.key === "Enter") findCmd(); });
+$("cols").addEventListener("click", e => { const b = e.target.closest("[data-col]"); if (!b || b.disabled) return; const c = b.dataset.col; if (allowed.has(c)) allowed.delete(c); else allowed.add(c); drawCols(); });
+$("brk").addEventListener("click", e => { const b = e.target.closest("[data-br]"); if (!b) return; bracket = +b.dataset.br; drawBrk(); if (!landsDirty) $("lands").value = RULES[bracket].lands; });
+$("lands").addEventListener("input", () => { landsDirty = true; });
+$("plans").addEventListener("click", e => { const b = e.target.closest("[data-plan]"); if (!b) return; planKey = b.dataset.plan; drawPlans(); });
+$("themes").addEventListener("click", e => { const b = e.target.closest("[data-th]"); if (!b) return; const k = b.dataset.th; if (themeOn[k]) delete themeOn[k]; else themeOn[k] = 1; drawThemes(); });
+$("combos").addEventListener("click", () => { combosOn = !combosOn; $("combos").className = "tg" + (combosOn ? " on" : ""); $("combos").textContent = "Include combos: " + (combosOn ? "yes" : "no"); });
+$("build").addEventListener("click", doBuild);
+$("copy").addEventListener("click", e => copyText($("outtxt").value, e.currentTarget));
+$("cp2").addEventListener("click", e => copyText(shortlist(), e.currentTarget));
+$("dl").addEventListener("click", () => { const u = URL.createObjectURL(new Blob([$("outtxt").value], { type: "text/plain" })); const a = document.createElement("a"); a.href = u; a.download = "deck.txt"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); });
+drawRules(); drawPlanRules(); drawPlans(); try { $("mycombos").value = (localStorage.getItem("forge_mycombos") || "").slice(0, 20000); } catch (e) {} loadAll(); ownedFromCache(); drawCols(); drawBrk(); drawThemes(); updBuild();
+if (Object.keys(owned).length) $("cmsg").textContent = Object.keys(owned).length + " cards saved in this browser.";
+</script>
+</body>
+</html>
